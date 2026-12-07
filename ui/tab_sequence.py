@@ -114,16 +114,22 @@ class SequenceTab(ttk.Frame):
 
                         has_warn = (prev_skill == skill_key) or (
                             skill_key in last_seen
-                            and (skill_key.startswith("HEXA") or lv <= last_seen[skill_key])
+                            and (skill_key.startswith("HEXA") or lv <= last_seen[skill_key][0])
                         )
                         if has_warn:
                             self.seq_text.tag_add("seq_warn", start_idx, end_idx)
                             warn_count += 1
 
                         prev_skill = skill_key
-                        last_seen[skill_key] = lv
+                        last_seen[skill_key] = (lv, start_idx, end_idx, has_warn)
 
                 col += len(part) + 1
+
+        for skill_key, (lv, start_idx, end_idx, already_warned) in last_seen.items():
+            if not skill_key.startswith("HEXA") and lv != 30:
+                if not already_warned:
+                    self.seq_text.tag_add("seq_warn", start_idx, end_idx)
+                    warn_count += 1
 
         if err_count == 0 and warn_count == 0:
             self.status_label.configure(text="✓ 順序檢查正常，未發現問題", foreground="#1B7A3E")
@@ -132,7 +138,7 @@ class SequenceTab(ttk.Frame):
             if err_count:
                 parts.append(f"紅底（簡稱/格式錯誤）{err_count} 處")
             if warn_count:
-                parts.append(f"橘底（連續相同/等級異常）{warn_count} 處")
+                parts.append(f"橘底（連續相同/等級異常/未達30等）{warn_count} 處")
             self.status_label.configure(
                 text="⚠ 偵測到問題：" + "、".join(parts),
                 foreground="#C62828" if err_count else "#D97706",

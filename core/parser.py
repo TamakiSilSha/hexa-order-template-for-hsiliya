@@ -90,7 +90,7 @@ def get_sequence(character, config):
 
 
 def check_sequence_logic(character, config):
-    """檢查順序.txt 的邏輯（不連續相同技能、等級嚴格遞增、屬性不重複），回傳問題清單。"""
+    """檢查順序.txt 的邏輯（不連續相同技能、等級嚴格遞增、屬性不重複、最後等級須為 30），回傳問題清單。"""
     char_dir = os.path.join(TARGET_DIR, character)
     mapping_path = os.path.join(char_dir, "mapping.json")
     seq_path = os.path.join(char_dir, "順序.txt")
@@ -141,5 +141,10 @@ def check_sequence_logic(character, config):
 
             prev_entry = (skill_key, section, pos, item)
             last_seen[skill_key] = (lv, section, pos, item)
+
+    for skill_key, (lv, section, pos, item) in last_seen.items():
+        if not skill_key.startswith("HEXA") and lv != 30:
+            loc = f"[{section}] 第 {pos} 項 '{item}'"
+            issues.append(f"技能最終等級非 30：{loc}（最後記錄為 {lv} 等）")
 
     return issues
