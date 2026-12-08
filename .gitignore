@@ -39,3 +39,7 @@ desktop.ini
 
 # Environment variables
 .env
+
+# Output
+結果/
+
